@@ -12,21 +12,19 @@
 - 自動ドキュメント: `/docs`（Swagger）, `/redoc`
 
 ## 使い方
+または以下の手順で実行できます：
+# リポジトリをクローン
+git clone https://github.com/ziyxxxxx/fastapi-text-analyzer.git
+cd fastapi-text-analyzer
 
-```bash
-# 1) 仮想環境の作成（推奨）
-python -m venv venv
-# macOS/Linux
-source venv/bin/activate
-# Windows (PowerShell)
-# .\venv\Scripts\Activate.ps1
+# 仮想環境を作成
+python3 -m venv venv
+source venv/bin/activate   # Windows の場合は venv\Scripts\activate
 
-# 2) 依存パッケージのインストール
+# 依存パッケージをインストール
 pip install -r requirements.txt
 
-# 3) 起動
+# サーバーを起動
 uvicorn main:app --reload
-ブラウザで以下を開いてください：
-http://127.0.0.1:8000/health
-http://127.0.0.1:8000/version
-http://127.0.0.1:8000/docs
+ブラウザで以下にアクセスしてください：
+👉 http://127.0.0.1:8000/docs

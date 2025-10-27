@@ -10,23 +10,20 @@ A tiny FastAPI service that analyzes text: character count, token count, top wor
 
 **Languages:** [English](README.md) | [日本語](README.ja.md)
 
-## Quick Start
+## 🧩 Run locally
 
 ```bash
-# 1) Create venv (recommended)
-python -m venv venv
-# macOS/Linux
-source venv/bin/activate
-# Windows (PowerShell)
-# .\venv\Scripts\Activate.ps1
+# Clone repo
+git clone https://github.com/ziyxxxxx/fastapi-text-analyzer.git
+cd fastapi-text-analyzer
 
-# 2) Install deps
+# Create venv
+python3 -m venv venv
+source venv/bin/activate
+
+# Install dependencies
 pip install -r requirements.txt
 
-# 3) Run
+# Run server
 uvicorn main:app --reload
-
-#Once its on and running, visit
-http://127.0.0.1:8000/health
-http://127.0.0.1:8000/version
-http://127.0.0.1:8000/docs
+Visit: http://127.0.0.1:8000/docs
