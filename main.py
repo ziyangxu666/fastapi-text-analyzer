@@ -1,54 +1,68 @@
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI
+from fastapi import Query
 from pydantic import BaseModel, Field
-from typing import List
-from collections import Counter
+from typing import List, Dict
 from datetime import datetime
-import re
+from typing import Union
+
 
 app = FastAPI(
     title="Text Analyzer API",
-    version="0.1.0",
-    description="A tiny FastAPI service that analyzes text (length, tokens, top words, sentiment).",
+    version="1.2.0",
+    description="Analyze text and return word counts, top words, and sentiment.",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    debug=True
 )
 
-# (可选) 允许前端网页直接调用
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_headers=["*"],
-    allow_methods=["*"],
-)
 
-# ---------- 数据模型 ----------
+# ---- 数据模型 ----
 class AnalyzeInput(BaseModel):
-    text: str = Field(..., min_length=1, description="Text to analyze")
-
-class TopWord(BaseModel):
-    word: str
-    count: int
+    text: str = Field(..., min_length=1, description="要分析的一段文字")
 
 class AnalyzeOutput(BaseModel):
     chars: int
     words: int
-    top_words: List[TopWord]
+    top_words: List[Dict[str, Union[str, int]]]
     sentiment: str
     timestamp: str
 
-# ---------- 核心分析逻辑 ----------
-def analyze_core(txt: str) -> AnalyzeOutput:
-    txt = (txt or "").strip()
-    tokens = [t.lower() for t in re.findall(r"[A-Za-z0-9\u4e00-\u9fa5]+", txt)]
+# ---- 健康检查 / 版本 ----
+@app.get("/health")
+def health():
+    return {"status": "ok", "time": datetime.utcnow().isoformat()}
 
+@app.get("/version")
+def version():
+    return {"name": "Edu AI Demo", "version": "0.1.0"}
+
+# ---- 首页 ----
+@app.get("/")
+def read_root():
+    return {"message": "Hello FastAPI!"}
+
+
+# ---- 核心：文本分析 ----
+@app.post("/analyze", response_model=AnalyzeOutput)
+def analyze_text(payload: AnalyzeInput):
+    txt = payload.text.strip()
+
+    # 字符数（不含首尾空白）
     chars = len(txt)
+
+    # 简单英文分词（演示用：按空格/标点切）
+    import re
+    tokens = [t.lower() for t in re.findall(r"[A-Za-z0-9\u4e00-\u9fa5]+", txt)]
     words = len(tokens)
 
+    # 词频 Top5
+    from collections import Counter
     top_pairs = Counter(tokens).most_common(5)
-    top_words = [TopWord(word=w, count=c) for w, c in top_pairs]
+    top_words = [{"word": w, "count": c} for w, c in top_pairs]
 
-    pos = {"great","good","nice","excellent","喜欢","满意","棒","awesome","love","happy"}
-    neg = {"bad","poor","terrible","hate","不喜欢","差","糟糕","awful","sad"}
-
+    # 极简“情感判断”（关键词打分，演示用）
+    pos = {"great","good","nice","excellent","喜欢","满意","棒"}
+    neg = {"bad","poor","terrible","hate","不喜欢","差","糟糕"}
     score = sum(1 for t in tokens if t in pos) - sum(1 for t in tokens if t in neg)
     sentiment = "positive" if score > 0 else "negative" if score < 0 else "neutral"
 
@@ -60,27 +74,9 @@ def analyze_core(txt: str) -> AnalyzeOutput:
         timestamp=datetime.utcnow().isoformat()
     )
 
-# ---------- 健康/版本 ----------
-@app.get("/health")
-def health():
-    return {"status": "ok", "time": datetime.utcnow().isoformat()}
 
-@app.get("/version")
-def version():
-    return {"name": "Text Analyzer API", "version": "0.1.0"}
-
-@app.get("/")
-def root():
-    return {"message": "Hello FastAPI from Text Analyzer API"}
-
-# ---------- GET & POST 两种调用 ----------
 @app.get("/analyze", response_model=AnalyzeOutput)
-def analyze_get(text: str = Query(..., min_length=1, description="Text via URL query")):
-    return analyze_core(text)
-
-@app.post("/analyze", response_model=AnalyzeOutput)
-def analyze_post(payload: AnalyzeInput):
-    txt = (payload.text or "").strip()
-    if not txt:
-        raise HTTPException(status_code=400, detail="text is empty")
-    return analyze_core(txt)
+def analyze_text_get(
+    text: str = Query(..., min_length=1, description="Enter the text you wish to analyze")
+):
+    return analyze_text(AnalyzeInput(text=text))
