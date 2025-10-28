@@ -14,7 +14,7 @@ A tiny FastAPI service that analyzes text: character count, token count, top wor
 
 ```bash
 # Clone repo
-git clone https://github.com/ziyxxxxx/fastapi-text-analyzer.git
+git clone https://github.com/ziyangxu666/fastapi-text-analyzer.git
 cd fastapi-text-analyzer
 
 # Create venv

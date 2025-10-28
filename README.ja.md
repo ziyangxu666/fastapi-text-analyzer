@@ -14,7 +14,7 @@
 ## 使い方
 または以下の手順で実行できます：
 # リポジトリをクローン
-git clone https://github.com/ziyxxxxx/fastapi-text-analyzer.git
+git clone https://github.com/ziyangxu666/fastapi-text-analyzer.git
 cd fastapi-text-analyzer
 
 # 仮想環境を作成
